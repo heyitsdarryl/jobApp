@@ -1,0 +1,370 @@
+<ion-content class="profile-content">
+
+  <!-- Loading -->
+  <div class="loading-screen" *ngIf="isLoading">
+    <ion-spinner name="crescent" class="load-spinner"></ion-spinner>
+    <p>Loading your profile...</p>
+  </div>
+
+  <div class="profile-wrapper" *ngIf="!isLoading && profile">
+
+    <!-- Hero Header -->
+    <div class="profile-hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="avatar-ring">
+          <div class="avatar">{{ getInitials() }}</div>
+        </div>
+        <h1 class="hero-name">{{ profile.full_name }}</h1>
+        <p class="hero-position">{{ profile.desired_position || 'Job Seeker' }}</p>
+        <div class="hero-tags">
+          <span class="tag-badge status-open">Open to Work</span>
+          <span class="tag-badge" *ngIf="profile.employment_type">
+            {{ formatLabel(profile.employment_type) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Top Action Buttons -->
+      <div class="top-actions">
+        <button class="action-btn edit-btn" (click)="toggleEdit()" *ngIf="!isEditing">
+          <ion-icon name="create-outline"></ion-icon>
+          <span>Edit</span>
+        </button>
+        <button class="action-btn save-btn" (click)="saveProfile()" *ngIf="isEditing" [disabled]="isSaving">
+          <ion-spinner name="crescent" *ngIf="isSaving" style="width:14px;height:14px;"></ion-spinner>
+          <ion-icon name="checkmark-outline" *ngIf="!isSaving"></ion-icon>
+          <span>{{ isSaving ? 'Saving...' : 'Save' }}</span>
+        </button>
+        <button class="action-btn cancel-btn" (click)="cancelEdit()" *ngIf="isEditing">
+          <ion-icon name="close-outline"></ion-icon>
+          <span>Cancel</span>
+        </button>
+        <button class="action-btn logout-btn-top" (click)="logout()" *ngIf="!isEditing">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Mode Banner -->
+    <div class="edit-banner" *ngIf="isEditing">
+      <ion-icon name="pencil-outline"></ion-icon>
+      <span>You are now editing your profile. Make changes below and tap Save.</span>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats" *ngIf="!isEditing && (profile.expected_salary || skills.length || education.length)">
+      <div class="stat-item" *ngIf="profile.expected_salary">
+        <span class="stat-value">₱{{ formatSalary(profile.expected_salary) }}</span>
+        <span class="stat-label">Expected Salary</span>
+      </div>
+      <div class="stat-divider" *ngIf="profile.expected_salary && skills.length"></div>
+      <div class="stat-item" *ngIf="skills.length">
+        <span class="stat-value">{{ skills.length }}</span>
+        <span class="stat-label">Skills</span>
+      </div>
+      <div class="stat-divider" *ngIf="skills.length && education.length"></div>
+      <div class="stat-item" *ngIf="education.length">
+        <span class="stat-value">{{ education.length }}</span>
+        <span class="stat-label">Education</span>
+      </div>
+      <div class="stat-divider" *ngIf="education.length && experience.length"></div>
+      <div class="stat-item" *ngIf="experience.length">
+        <span class="stat-value">{{ experience.length }}</span>
+        <span class="stat-label">Experience</span>
+      </div>
+    </div>
+
+    <!-- ══ VIEW MODE ══ -->
+    <ng-container *ngIf="!isEditing">
+
+      <div class="info-card" *ngIf="profile.bio">
+        <div class="card-header"><span class="card-icon">📝</span><span class="card-title">Professional Summary</span></div>
+        <p class="bio-text">{{ profile.bio }}</p>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">👤</span><span class="card-title">Personal Information</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ profile.full_name || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Date of Birth</span><span class="info-value">{{ formatDate(profile.date_of_birth) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Place of Birth</span><span class="info-value">{{ profile.place_of_birth || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Gender</span><span class="info-value">{{ formatLabel(profile.gender) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Civil Status</span><span class="info-value">{{ formatLabel(profile.civil_status) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Nationality</span><span class="info-value">{{ profile.nationality || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Religion</span><span class="info-value">{{ profile.religion || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Languages</span><span class="info-value">{{ profile.languages || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">📞</span><span class="card-title">Contact Information</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Email</span><span class="info-value">{{ profile.email || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Mobile</span><span class="info-value">{{ profile.phone || '—' }}</span></div>
+          <div class="info-row full-width"><span class="info-label">Address</span><span class="info-value">{{ profile.address || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">💼</span><span class="card-title">Job Preferences</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Desired Position</span><span class="info-value">{{ profile.desired_position || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Employment Type</span><span class="info-value">{{ formatLabel(profile.employment_type) || '—' }}</span></div>
+          <div class="info-row">
+            <span class="info-label">Expected Salary</span>
+            <span class="info-value" *ngIf="profile.expected_salary">₱{{ formatSalary(profile.expected_salary) }}/mo</span>
+            <span class="info-value" *ngIf="!profile.expected_salary">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="skills.length > 0">
+        <div class="card-header"><span class="card-icon">🛠️</span><span class="card-title">Skills</span></div>
+        <div class="skills-wrap">
+          <span class="skill-chip" *ngFor="let s of skills">{{ s.skill_name }}</span>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="education.length > 0">
+        <div class="card-header"><span class="card-icon">🎓</span><span class="card-title">Educational Background</span></div>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let edu of education">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <p class="tl-title">{{ edu.school }}</p>
+              <p class="tl-sub">{{ edu.course || formatLabel(edu.level) }}</p>
+              <p class="tl-meta">{{ edu.year_start }}<span *ngIf="edu.year_end"> – {{ edu.year_end }}</span></p>
+              <span class="tl-badge" *ngIf="edu.honors">🏅 {{ edu.honors }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="experience.length > 0">
+        <div class="card-header"><span class="card-icon">🏢</span><span class="card-title">Work Experience</span></div>
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let exp of experience">
+            <div class="timeline-dot exp-dot"></div>
+            <div class="timeline-body">
+              <p class="tl-title">{{ exp.position }}</p>
+              <p class="tl-sub">{{ exp.company }}</p>
+              <p class="tl-meta" *ngIf="exp.company_address">📍 {{ exp.company_address }}</p>
+              <p class="tl-meta">{{ exp.date_start }} – {{ exp.date_end || 'Present' }}</p>
+              <p class="tl-desc" *ngIf="exp.responsibilities">{{ exp.responsibilities }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="hasGovIds()">
+        <div class="card-header"><span class="card-icon">🪪</span><span class="card-title">Government ID Numbers</span></div>
+        <div class="info-grid">
+          <div class="info-row" *ngIf="profile.sss_number"><span class="info-label">SSS</span><span class="info-value mono">{{ profile.sss_number }}</span></div>
+          <div class="info-row" *ngIf="profile.philhealth_number"><span class="info-label">PhilHealth</span><span class="info-value mono">{{ profile.philhealth_number }}</span></div>
+          <div class="info-row" *ngIf="profile.pagibig_number"><span class="info-label">Pag-IBIG</span><span class="info-value mono">{{ profile.pagibig_number }}</span></div>
+          <div class="info-row" *ngIf="profile.tin_number"><span class="info-label">TIN</span><span class="info-value mono">{{ profile.tin_number }}</span></div>
+          <div class="info-row" *ngIf="profile.umid_number"><span class="info-label">UMID</span><span class="info-value mono">{{ profile.umid_number }}</span></div>
+          <div class="info-row" *ngIf="profile.drivers_license"><span class="info-label">Driver's License</span><span class="info-value mono">{{ profile.drivers_license }}</span></div>
+          <div class="info-row" *ngIf="profile.passport_number"><span class="info-label">Passport</span><span class="info-value mono">{{ profile.passport_number }}</span></div>
+          <div class="info-row" *ngIf="profile.voters_id"><span class="info-label">Voter's ID</span><span class="info-value mono">{{ profile.voters_id }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="profile.emergency_name">
+        <div class="card-header"><span class="card-icon">🚨</span><span class="card-title">Emergency Contact</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Name</span><span class="info-value">{{ profile.emergency_name }}</span></div>
+          <div class="info-row"><span class="info-label">Relationship</span><span class="info-value">{{ profile.emergency_relation || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Contact</span><span class="info-value">{{ profile.emergency_phone || '—' }}</span></div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══ EDIT MODE ══ -->
+    <ng-container *ngIf="isEditing">
+
+      <!-- Edit: Personal Info -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">👤</span><span class="card-title">Personal Information</span></div>
+        <div class="row-2">
+          <div class="eg"><label>First Name</label><div class="eb"><ion-input [(ngModel)]="editForm.firstName" class="ei" placeholder="First name"></ion-input></div></div>
+          <div class="eg"><label>Last Name</label><div class="eb"><ion-input [(ngModel)]="editForm.lastName" class="ei" placeholder="Last name"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Middle Name</label><div class="eb"><ion-input [(ngModel)]="editForm.middleName" class="ei" placeholder="Middle name"></ion-input></div></div>
+        <div class="eg"><label>Date of Birth</label><div class="eb"><ion-input type="date" [(ngModel)]="editForm.dateOfBirth" class="ei"></ion-input></div></div>
+        <div class="eg"><label>Place of Birth</label><div class="eb"><ion-input [(ngModel)]="editForm.placeOfBirth" class="ei" placeholder="City, Province"></ion-input></div></div>
+        <div class="row-2">
+          <div class="eg"><label>Gender</label>
+            <div class="eb sel-box"><select [(ngModel)]="editForm.gender" class="ei-sel">
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="prefer_not">Prefer not to say</option>
+            </select></div>
+          </div>
+          <div class="eg"><label>Civil Status</label>
+            <div class="eb sel-box"><select [(ngModel)]="editForm.civilStatus" class="ei-sel">
+              <option value="">Select</option>
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="widowed">Widowed</option>
+              <option value="separated">Separated</option>
+            </select></div>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="eg"><label>Nationality</label><div class="eb"><ion-input [(ngModel)]="editForm.nationality" class="ei" placeholder="Filipino"></ion-input></div></div>
+          <div class="eg"><label>Religion</label><div class="eb"><ion-input [(ngModel)]="editForm.religion" class="ei" placeholder="Optional"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Languages</label><div class="eb"><ion-input [(ngModel)]="editForm.languages" class="ei" placeholder="e.g. Filipino, English"></ion-input></div></div>
+      </div>
+
+      <!-- Edit: Contact -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">📞</span><span class="card-title">Contact Information</span></div>
+        <div class="eg"><label>Mobile Number</label><div class="eb"><ion-input type="tel" [(ngModel)]="editForm.phone" class="ei" placeholder="+63 912 345 6789"></ion-input></div></div>
+        <div class="eg"><label>Complete Address</label><div class="eb"><ion-textarea [(ngModel)]="editForm.address" class="ei" placeholder="House No., Street, Barangay, City, Province" [autoGrow]="true"></ion-textarea></div></div>
+      </div>
+
+      <!-- Edit: Job Preferences -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">💼</span><span class="card-title">Job Preferences</span></div>
+        <div class="eg"><label>Professional Summary</label><div class="eb"><ion-textarea [(ngModel)]="editForm.bio" class="ei" placeholder="Brief career summary..." [autoGrow]="true"></ion-textarea></div></div>
+        <div class="eg"><label>Desired Position</label><div class="eb"><ion-input [(ngModel)]="editForm.desiredPosition" class="ei" placeholder="e.g. Accounting Staff"></ion-input></div></div>
+        <div class="row-2">
+          <div class="eg"><label>Employment Type</label>
+            <div class="eb sel-box"><select [(ngModel)]="editForm.employmentType" class="ei-sel">
+              <option value="">Select</option>
+              <option value="full_time">Full-time</option>
+              <option value="part_time">Part-time</option>
+              <option value="contractual">Contractual</option>
+              <option value="freelance">Freelance</option>
+              <option value="internship">Internship</option>
+            </select></div>
+          </div>
+          <div class="eg"><label>Expected Salary</label><div class="eb"><ion-input type="number" [(ngModel)]="editForm.expectedSalary" class="ei" placeholder="25000"></ion-input></div></div>
+        </div>
+      </div>
+
+      <!-- Edit: Skills -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🛠️</span><span class="card-title">Skills</span></div>
+        <div class="skill-row">
+          <div class="eb skill-input"><ion-input [(ngModel)]="newSkill" class="ei" placeholder="Add a skill..." (keyup.enter)="addSkill()"></ion-input></div>
+          <button class="add-skill-btn" (click)="addSkill()">Add</button>
+        </div>
+        <div class="chips-wrap">
+          <div class="chip" *ngFor="let s of editSkills; let i = index">
+            {{ s }} <button (click)="removeSkill(i)"><ion-icon name="close-outline"></ion-icon></button>
+          </div>
+          <p class="no-data" *ngIf="editSkills.length === 0">No skills added</p>
+        </div>
+      </div>
+
+      <!-- Edit: Education -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🎓</span><span class="card-title">Educational Background</span></div>
+        <div *ngFor="let edu of editEducation; let i = index" class="sub-card">
+          <div class="sub-header">
+            <span>Education #{{ i + 1 }}</span>
+            <button class="remove-btn" (click)="removeEducation(i)" *ngIf="editEducation.length > 1"><ion-icon name="trash-outline"></ion-icon></button>
+          </div>
+          <div class="eg"><label>Level</label>
+            <div class="eb sel-box"><select [(ngModel)]="edu.level" class="ei-sel">
+              <option value="">Select level</option>
+              <option value="elementary">Elementary</option>
+              <option value="highschool">High School</option>
+              <option value="seniorhigh">Senior High School</option>
+              <option value="vocational">Vocational / TESDA</option>
+              <option value="bachelors">Bachelor's Degree</option>
+              <option value="masters">Master's Degree</option>
+              <option value="doctorate">Doctorate</option>
+            </select></div>
+          </div>
+          <div class="eg"><label>School Name</label><div class="eb"><ion-input [(ngModel)]="edu.school" class="ei" placeholder="School / University"></ion-input></div></div>
+          <div class="eg"><label>Course / Degree</label><div class="eb"><ion-input [(ngModel)]="edu.course" class="ei" placeholder="e.g. BS Computer Science"></ion-input></div></div>
+          <div class="row-2">
+            <div class="eg"><label>Year Started</label><div class="eb"><ion-input type="number" [(ngModel)]="edu.year_start" class="ei" placeholder="2018"></ion-input></div></div>
+            <div class="eg"><label>Year Ended</label><div class="eb"><ion-input type="number" [(ngModel)]="edu.year_end" class="ei" placeholder="2022"></ion-input></div></div>
+          </div>
+          <div class="eg"><label>Honors / Awards</label><div class="eb"><ion-input [(ngModel)]="edu.honors" class="ei" placeholder="e.g. Cum Laude"></ion-input></div></div>
+        </div>
+        <button class="add-more-btn" (click)="addEducation()"><ion-icon name="add-circle-outline"></ion-icon> Add Education</button>
+      </div>
+
+      <!-- Edit: Work Experience -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🏢</span><span class="card-title">Work Experience</span></div>
+        <div *ngFor="let exp of editExperience; let i = index" class="sub-card">
+          <div class="sub-header">
+            <span>Experience #{{ i + 1 }}</span>
+            <button class="remove-btn" (click)="removeExperience(i)" *ngIf="editExperience.length > 1"><ion-icon name="trash-outline"></ion-icon></button>
+          </div>
+          <div class="eg"><label>Job Title</label><div class="eb"><ion-input [(ngModel)]="exp.position" class="ei" placeholder="e.g. Software Developer"></ion-input></div></div>
+          <div class="eg"><label>Company</label><div class="eb"><ion-input [(ngModel)]="exp.company" class="ei" placeholder="Company name"></ion-input></div></div>
+          <div class="eg"><label>Company Address</label><div class="eb"><ion-input [(ngModel)]="exp.company_address" class="ei" placeholder="City, Province"></ion-input></div></div>
+          <div class="row-2">
+            <div class="eg"><label>Date Started</label><div class="eb"><ion-input type="month" [(ngModel)]="exp.date_start" class="ei"></ion-input></div></div>
+            <div class="eg"><label>Date Ended</label><div class="eb"><ion-input type="month" [(ngModel)]="exp.date_end" class="ei"></ion-input></div></div>
+          </div>
+          <div class="eg"><label>Responsibilities</label><div class="eb"><ion-textarea [(ngModel)]="exp.responsibilities" class="ei" placeholder="Brief description..." [autoGrow]="true"></ion-textarea></div></div>
+        </div>
+        <button class="add-more-btn" (click)="addExperience()"><ion-icon name="add-circle-outline"></ion-icon> Add Experience</button>
+      </div>
+
+      <!-- Edit: Government IDs -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🪪</span><span class="card-title">Government ID Numbers</span></div>
+        <div class="gov-grid">
+          <div class="eg"><label>SSS Number</label><div class="eb"><ion-input [(ngModel)]="editForm.sssNumber" class="ei" placeholder="XX-XXXXXXX-X"></ion-input></div></div>
+          <div class="eg"><label>PhilHealth</label><div class="eb"><ion-input [(ngModel)]="editForm.philhealthNumber" class="ei" placeholder="XX-XXXXXXXXX-X"></ion-input></div></div>
+          <div class="eg"><label>Pag-IBIG</label><div class="eb"><ion-input [(ngModel)]="editForm.pagibigNumber" class="ei" placeholder="XXXX-XXXX-XXXX"></ion-input></div></div>
+          <div class="eg"><label>TIN Number</label><div class="eb"><ion-input [(ngModel)]="editForm.tinNumber" class="ei" placeholder="XXX-XXX-XXX"></ion-input></div></div>
+          <div class="eg"><label>UMID / National ID</label><div class="eb"><ion-input [(ngModel)]="editForm.umidNumber" class="ei" placeholder="XXXX-XXXX-XXXX-XXXX"></ion-input></div></div>
+          <div class="eg"><label>Driver's License</label><div class="eb"><ion-input [(ngModel)]="editForm.driversLicense" class="ei" placeholder="Optional"></ion-input></div></div>
+          <div class="eg"><label>Passport</label><div class="eb"><ion-input [(ngModel)]="editForm.passportNumber" class="ei" placeholder="Optional"></ion-input></div></div>
+          <div class="eg"><label>Voter's ID</label><div class="eb"><ion-input [(ngModel)]="editForm.votersId" class="ei" placeholder="Optional"></ion-input></div></div>
+        </div>
+      </div>
+
+      <!-- Edit: Emergency Contact -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🚨</span><span class="card-title">Emergency Contact</span></div>
+        <div class="eg"><label>Contact Person</label><div class="eb"><ion-input [(ngModel)]="editForm.emergencyName" class="ei" placeholder="Full name"></ion-input></div></div>
+        <div class="row-2">
+          <div class="eg"><label>Relationship</label><div class="eb"><ion-input [(ngModel)]="editForm.emergencyRelation" class="ei" placeholder="e.g. Mother"></ion-input></div></div>
+          <div class="eg"><label>Phone Number</label><div class="eb"><ion-input type="tel" [(ngModel)]="editForm.emergencyPhone" class="ei" placeholder="+63 912 345 6789"></ion-input></div></div>
+        </div>
+      </div>
+
+      <!-- Save Button at Bottom -->
+      <ion-button expand="block" class="save-bottom-btn" (click)="saveProfile()" [disabled]="isSaving">
+        <ion-spinner name="crescent" *ngIf="isSaving"></ion-spinner>
+        <span *ngIf="!isSaving">💾 Save All Changes</span>
+      </ion-button>
+
+    </ng-container>
+
+    <div style="height: 90px;"></div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && !profile">
+    <p>Could not load profile.</p>
+    <ion-button (click)="loadProfile()">Retry</ion-button>
+  </div>
+
+</ion-content>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item" [class.nav-active]="activePage === 'find'" (click)="goTo('user/find')">
+    <div class="nav-icon-wrap"><ion-icon name="search-outline"></ion-icon></div>
+    <span>Find Jobs</span>
+  </button>
+  <button class="nav-item" [class.nav-active]="activePage === 'profile'" (click)="goTo('user/profile')">
+    <div class="nav-icon-wrap"><ion-icon name="person-outline"></ion-icon></div>
+    <span>Profile</span>
+  </button>
+</div>

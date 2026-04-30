@@ -1,0 +1,203 @@
+.login-content {
+  --background: #0a0a0f;
+}
+
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  gap: 20px;
+}
+
+.brand-section {
+  text-align: center;
+
+  .brand-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    box-shadow: 0 8px 32px rgba(0, 114, 255, 0.4);
+
+    ion-icon { font-size: 36px; color: #fff; }
+  }
+
+  .brand-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .brand-subtitle {
+    font-size: 14px;
+    color: #777;
+    margin: 0;
+  }
+}
+
+.role-segment-wrapper {
+  width: 100%;
+  max-width: 360px;
+}
+
+.role-segment {
+  --background: #1a1a24;
+  border-radius: 12px;
+  padding: 4px;
+
+  ion-segment-button {
+    --color: #777;
+    --color-checked: #fff;
+    --background-checked: #0072ff;
+    --border-radius: 10px;
+    --indicator-color: transparent;
+    min-height: 42px;
+    font-weight: 500;
+    font-size: 13px;
+
+    ion-icon { margin-right: 5px; font-size: 15px; }
+  }
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  background: #13131f;
+  border-radius: 20px;
+  padding: 28px 24px;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  transition: border-color 0.3s ease;
+
+  &.admin-mode {
+    border-color: rgba(255, 140, 0, 0.2);
+    box-shadow: 0 24px 64px rgba(255, 140, 0, 0.06);
+  }
+
+  .card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    margin: 0 0 22px;
+  }
+}
+
+.input-group {
+  margin-bottom: 16px;
+
+  .input-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 7px;
+  }
+
+  .input-wrapper {
+    background: #0a0a0f;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    transition: border-color 0.2s;
+
+    &:focus-within { border-color: #0072ff; }
+    &.password-wrapper { padding-right: 6px; }
+  }
+
+  .custom-input {
+    --color: #fff;
+    --placeholder-color: #444;
+    --background: transparent;
+    --padding-start: 0;
+    --padding-end: 0;
+    font-size: 15px;
+    flex: 1;
+    min-height: 48px;
+  }
+}
+
+.toggle-pw {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: #555;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+  &:hover { color: #888; }
+  ion-icon { font-size: 20px; }
+}
+
+.login-btn {
+  --background: linear-gradient(135deg, #0072ff, #00c6ff);
+  --background-activated: linear-gradient(135deg, #0060dd, #00b0e0);
+  --border-radius: 12px;
+  --box-shadow: 0 8px 24px rgba(0, 114, 255, 0.35);
+  --color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  height: 50px;
+  margin-top: 6px;
+
+  &.admin-btn {
+    --background: linear-gradient(135deg, #ff8c00, #ff4500);
+    --box-shadow: 0 8px 24px rgba(255, 140, 0, 0.3);
+  }
+}
+
+.divider {
+  text-align: center;
+  margin: 18px 0 14px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+  }
+
+  span {
+    background: #13131f;
+    color: #666;
+    font-size: 12px;
+    padding: 0 12px;
+    position: relative;
+  }
+}
+
+.register-btn {
+  --border-radius: 12px;
+  --color: #0072ff;
+  --border-color: rgba(0, 114, 255, 0.4);
+  font-weight: 600;
+  font-size: 14px;
+  height: 48px;
+
+  &.admin-register-btn {
+    --color: #ff8c00;
+    --border-color: rgba(255, 140, 0, 0.4);
+  }
+}
+.logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+}

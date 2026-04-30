@@ -1,0 +1,299 @@
+<ion-content class="find-content" [scrollEvents]="true" (ionScroll)="onScroll($event)">
+
+  <!-- Sticky Search Header -->
+  <div class="search-header" [class.scrolled]="isScrolled">
+    <div class="search-hero" *ngIf="!isScrolled">
+      <h1 class="search-hero-title">Find Your<br><span class="highlight">Dream Job</span></h1>
+      <p class="search-hero-sub">{{ totalJobs }} job{{ totalJobs !== 1 ? 's' : '' }} available</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar-wrap">
+      <div class="search-bar">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="searchQuery"
+          placeholder="Search job title, e.g. Waiter..."
+          class="search-input"
+          (ionInput)="onSearchInput()"
+          (keyup.enter)="searchJobs()">
+        </ion-input>
+        <button class="clear-btn" *ngIf="searchQuery" (click)="clearSearch()">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </button>
+        <button class="search-btn" (click)="searchJobs()">Search</button>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="filter-scroll">
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'all'" (click)="setFilter('all')">All Jobs</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'full_time'" (click)="setFilter('full_time')">Full-time</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'part_time'" (click)="setFilter('part_time')">Part-time</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'contractual'" (click)="setFilter('contractual')">Contractual</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'internship'" (click)="setFilter('internship')">Internship</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'on_site'" (click)="setFilter('on_site')">On-site</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'remote'" (click)="setFilter('remote')">Remote</button>
+      <button class="filter-chip" [class.chip-active]="activeFilter === 'hybrid'" (click)="setFilter('hybrid')">Hybrid</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="isLoading">
+    <div class="job-skeleton" *ngFor="let s of [1,2,3]">
+      <div class="skel skel-title"></div>
+      <div class="skel skel-sub"></div>
+      <div class="skel skel-tags"></div>
+    </div>
+  </div>
+
+  <!-- Results Info -->
+  <div class="results-info" *ngIf="!isLoading">
+    <span *ngIf="searchQuery">
+      Results for <strong>"{{ searchQuery }}"</strong> — {{ filteredJobs.length }} found
+    </span>
+    <span *ngIf="!searchQuery">
+      {{ filteredJobs.length }} job{{ filteredJobs.length !== 1 ? 's' : '' }} found
+    </span>
+    <button class="sort-btn" (click)="toggleSort()">
+      <ion-icon name="swap-vertical-outline"></ion-icon>
+      {{ sortBy === 'newest' ? 'Newest' : 'Oldest' }}
+    </button>
+  </div>
+
+  <!-- No Results -->
+  <div class="no-results" *ngIf="!isLoading && filteredJobs.length === 0">
+    <div class="no-results-icon">🔍</div>
+    <h3>No jobs found</h3>
+    <p *ngIf="searchQuery">No results for "<strong>{{ searchQuery }}</strong>".<br>Try a different keyword.</p>
+    <p *ngIf="!searchQuery">No active job postings yet.<br>Check back later!</p>
+    <button class="clear-filters-btn" (click)="clearSearch()" *ngIf="searchQuery || activeFilter !== 'all'">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Job Cards -->
+  <div class="jobs-list" *ngIf="!isLoading && filteredJobs.length > 0">
+    <div class="job-card" *ngFor="let job of filteredJobs" (click)="openJob(job)">
+
+      <!-- Urgency Badge -->
+      <div class="urgency-ribbon" *ngIf="job.urgency === 'urgent'">🔥 Urgent</div>
+      <div class="urgency-ribbon asap" *ngIf="job.urgency === 'asap'">⚡ ASAP</div>
+
+      <!-- Card Top -->
+      <div class="card-top">
+        <div class="company-logo">{{ getCompanyInitials(job.company_name) }}</div>
+        <div class="card-top-info">
+          <h3 class="job-title">{{ job.job_title }}</h3>
+          <p class="company-name">{{ job.company_name }}</p>
+        </div>
+        <div class="save-btn-wrap">
+          <button class="save-job-btn" (click)="toggleSave(job, $event)" [class.saved]="isSaved(job.id)">
+            <ion-icon [name]="isSaved(job.id) ? 'bookmark' : 'bookmark-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Location & Setup -->
+      <div class="card-location">
+        <ion-icon name="location-outline"></ion-icon>
+        <span>{{ job.location }}</span>
+        <span class="setup-dot">•</span>
+        <span class="setup-tag" [ngClass]="getSetupClass(job.work_setup)">{{ formatLabel(job.work_setup) }}</span>
+      </div>
+
+      <!-- Tags Row -->
+      <div class="tags-row">
+        <span class="tag type-tag">{{ formatLabel(job.employment_type) }}</span>
+        <span class="tag industry-tag" *ngIf="job.industry">{{ formatLabel(job.industry) }}</span>
+        <span class="tag vacancies-tag" *ngIf="job.vacancies">{{ job.vacancies }} slot{{ job.vacancies > 1 ? 's' : '' }}</span>
+      </div>
+
+      <!-- Salary -->
+      <div class="salary-row" *ngIf="job.salary_min || job.salary_max">
+        <ion-icon name="cash-outline"></ion-icon>
+        <span *ngIf="job.salary_min && job.salary_max">₱{{ formatSalary(job.salary_min) }} – ₱{{ formatSalary(job.salary_max) }}/mo</span>
+        <span *ngIf="job.salary_min && !job.salary_max">₱{{ formatSalary(job.salary_min) }}+/mo</span>
+      </div>
+      <div class="salary-row negotiable" *ngIf="!job.salary_min && !job.salary_max">
+        <ion-icon name="cash-outline"></ion-icon>
+        <span>Salary Negotiable</span>
+      </div>
+
+      <!-- Skills Preview -->
+      <div class="skills-preview" *ngIf="job.required_skills?.length > 0">
+        <span class="skill-tag" *ngFor="let s of job.required_skills.slice(0,3)">{{ s }}</span>
+        <span class="skill-more" *ngIf="job.required_skills.length > 3">+{{ job.required_skills.length - 3 }}</span>
+      </div>
+
+      <!-- Card Footer -->
+      <div class="card-footer">
+        <span class="post-date">{{ formatTimeAgo(job.created_at) }}</span>
+        <button class="view-btn">View Details →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="height: 90px;"></div>
+
+</ion-content>
+
+<!-- Job Detail Modal -->
+<div class="job-modal-overlay" *ngIf="selectedJob" (click)="closeJob()">
+  <div class="job-modal" (click)="$event.stopPropagation()">
+    <div class="modal-drag-bar"></div>
+
+    <div class="modal-scroll">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-logo">{{ getCompanyInitials(selectedJob.company_name) }}</div>
+        <div class="modal-header-info">
+          <h2 class="modal-job-title">{{ selectedJob.job_title }}</h2>
+          <p class="modal-company">{{ selectedJob.company_name }}</p>
+          <p class="modal-location"><ion-icon name="location-outline"></ion-icon> {{ selectedJob.location }}</p>
+        </div>
+        <button class="modal-close" (click)="closeJob()"><ion-icon name="close-outline"></ion-icon></button>
+      </div>
+
+      <!-- Urgency -->
+      <div class="modal-urgency" *ngIf="selectedJob.urgency !== 'normal'">
+        {{ selectedJob.urgency === 'urgent' ? '🔥 Urgent Hiring' : '⚡ ASAP' }}
+      </div>
+
+      <!-- Quick Info -->
+      <div class="modal-quick-info">
+        <div class="qi-item">
+          <ion-icon name="briefcase-outline"></ion-icon>
+          <span>{{ formatLabel(selectedJob.employment_type) }}</span>
+        </div>
+        <div class="qi-item">
+          <ion-icon name="home-outline"></ion-icon>
+          <span>{{ formatLabel(selectedJob.work_setup) }}</span>
+        </div>
+        <div class="qi-item" *ngIf="selectedJob.vacancies">
+          <ion-icon name="people-outline"></ion-icon>
+          <span>{{ selectedJob.vacancies }} slot{{ selectedJob.vacancies > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="qi-item" *ngIf="selectedJob.deadline">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>Until {{ formatDate(selectedJob.deadline) }}</span>
+        </div>
+      </div>
+
+      <!-- Salary -->
+      <div class="modal-section">
+        <h4 class="modal-section-title">💰 Salary</h4>
+        <p class="modal-salary" *ngIf="selectedJob.salary_min">
+          ₱{{ formatSalary(selectedJob.salary_min) }}<span *ngIf="selectedJob.salary_max"> – ₱{{ formatSalary(selectedJob.salary_max) }}</span> / month
+        </p>
+        <p class="modal-salary negotiable" *ngIf="!selectedJob.salary_min">Negotiable</p>
+      </div>
+
+      <!-- Description -->
+      <div class="modal-section" *ngIf="selectedJob.description">
+        <h4 class="modal-section-title">📝 Job Description</h4>
+        <p class="modal-text">{{ selectedJob.description }}</p>
+      </div>
+
+      <!-- Responsibilities -->
+      <div class="modal-section" *ngIf="selectedJob.responsibilities?.length > 0">
+        <h4 class="modal-section-title">📋 Key Responsibilities</h4>
+        <div class="modal-bullet" *ngFor="let r of selectedJob.responsibilities">
+          <span class="mbullet">•</span><span>{{ r }}</span>
+        </div>
+      </div>
+
+      <!-- Qualifications -->
+      <div class="modal-section">
+        <h4 class="modal-section-title">🎯 Qualifications</h4>
+        <div class="qual-grid">
+          <div class="qual-item" *ngIf="selectedJob.education_required">
+            <span class="qual-label">Education</span>
+            <span class="qual-value">{{ formatLabel(selectedJob.education_required) }}</span>
+          </div>
+          <div class="qual-item" *ngIf="selectedJob.experience_required">
+            <span class="qual-label">Experience</span>
+            <span class="qual-value">{{ formatLabel(selectedJob.experience_required) }}</span>
+          </div>
+          <div class="qual-item" *ngIf="selectedJob.age_requirement">
+            <span class="qual-label">Age</span>
+            <span class="qual-value">{{ selectedJob.age_requirement }}</span>
+          </div>
+          <div class="qual-item" *ngIf="selectedJob.gender_preference !== 'any'">
+            <span class="qual-label">Gender</span>
+            <span class="qual-value">{{ formatLabel(selectedJob.gender_preference) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Required Skills -->
+      <div class="modal-section" *ngIf="selectedJob.required_skills?.length > 0">
+        <h4 class="modal-section-title">🛠️ Required Skills</h4>
+        <div class="modal-skills">
+          <span class="modal-skill-chip" *ngFor="let s of selectedJob.required_skills">{{ s }}</span>
+        </div>
+      </div>
+
+      <!-- Other Requirements -->
+      <div class="modal-section" *ngIf="selectedJob.other_requirements?.length > 0">
+        <h4 class="modal-section-title">📌 Other Requirements</h4>
+        <div class="modal-bullet" *ngFor="let r of selectedJob.other_requirements">
+          <span class="mbullet">•</span><span>{{ r }}</span>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="modal-section" *ngIf="selectedJob.benefits?.length > 0 || selectedJob.other_benefits">
+        <h4 class="modal-section-title">🎁 Benefits & Perks</h4>
+        <div class="modal-benefits">
+          <span class="benefit-badge" *ngFor="let b of selectedJob.benefits">{{ b }}</span>
+        </div>
+        <p class="modal-text" *ngIf="selectedJob.other_benefits" style="margin-top: 8px;">{{ selectedJob.other_benefits }}</p>
+      </div>
+
+      <!-- How to Apply -->
+      <div class="modal-section">
+        <h4 class="modal-section-title">📬 How to Apply</h4>
+        <div class="apply-info">
+          <p *ngIf="selectedJob.how_to_apply === 'in_app'">Apply directly through this app using the button below.</p>
+          <p *ngIf="selectedJob.how_to_apply === 'walk_in'">Walk-in application. <span *ngIf="selectedJob.walk_in_schedule"><strong>Schedule:</strong> {{ selectedJob.walk_in_schedule }}</span></p>
+          <p *ngIf="selectedJob.how_to_apply === 'email'">Send your resume to: <strong>{{ selectedJob.application_email }}</strong></p>
+          <p *ngIf="selectedJob.how_to_apply === 'call'">Contact us at: <strong>{{ selectedJob.application_phone }}</strong></p>
+        </div>
+      </div>
+
+      <!-- Additional Notes -->
+      <div class="modal-section" *ngIf="selectedJob.additional_notes">
+        <h4 class="modal-section-title">📎 Additional Notes</h4>
+        <p class="modal-text">{{ selectedJob.additional_notes }}</p>
+      </div>
+
+     <!-- Apply Button -->
+<ion-button expand="block" class="apply-btn" (click)="applyNow(selectedJob)" style="padding-bottom: 100px;">
+  <ion-icon name="mail-outline" slot="start" *ngIf="selectedJob.how_to_apply === 'email'"></ion-icon>
+  <ion-icon name="call-outline" slot="start" *ngIf="selectedJob.how_to_apply === 'call'"></ion-icon>
+  <ion-icon name="walk-outline" slot="start" *ngIf="selectedJob.how_to_apply === 'walk_in'"></ion-icon>
+  <ion-icon name="send-outline" slot="start" *ngIf="selectedJob.how_to_apply === 'in_app'"></ion-icon>
+  <span *ngIf="selectedJob.how_to_apply === 'email'">Apply via Email</span>
+  <span *ngIf="selectedJob.how_to_apply === 'call'">Call to Apply</span>
+  <span *ngIf="selectedJob.how_to_apply === 'walk_in'">Walk-in to Apply</span>
+  <span *ngIf="selectedJob.how_to_apply === 'in_app'">Apply Now</span>
+</ion-button>
+
+      <div style="height: 20px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item" [class.nav-active]="activePage === 'find'" (click)="goTo('user/find')">
+    <div class="nav-icon-wrap"><ion-icon name="search-outline"></ion-icon></div>
+    <span>Find Jobs</span>
+  </button>
+  <button class="nav-item" [class.nav-active]="activePage === 'profile'" (click)="goTo('user/profile')">
+    <div class="nav-icon-wrap"><ion-icon name="person-outline"></ion-icon></div>
+    <span>Profile</span>
+  </button>
+</div>

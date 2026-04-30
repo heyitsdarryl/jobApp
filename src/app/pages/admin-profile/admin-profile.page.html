@@ -1,0 +1,269 @@
+<ion-content class="admin-profile-content">
+
+  <!-- Loading -->
+  <div class="loading-screen" *ngIf="isLoading">
+    <ion-spinner name="crescent" class="load-spinner"></ion-spinner>
+    <p>Loading employer profile...</p>
+  </div>
+
+  <div class="profile-wrapper" *ngIf="!isLoading && profile">
+
+    <!-- Hero -->
+    <div class="profile-hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="company-avatar-ring">
+          <div class="company-avatar">{{ getInitials() }}</div>
+        </div>
+        <h1 class="hero-name">{{ profile.business_name || profile.full_name }}</h1>
+        <p class="hero-sub">{{ formatLabel(profile.industry) || 'Business' }}</p>
+        <div class="hero-tags">
+          <span class="tag-badge verified" *ngIf="profile.dti_number || profile.sec_number">✔ Registered</span>
+          <span class="tag-badge type-badge" *ngIf="profile.business_type">{{ formatLabel(profile.business_type) }}</span>
+        </div>
+      </div>
+
+      <!-- Top Action Buttons -->
+      <div class="top-actions">
+        <button class="action-btn edit-btn" (click)="toggleEdit()" *ngIf="!isEditing">
+          <ion-icon name="create-outline"></ion-icon>
+          <span>Edit</span>
+        </button>
+        <button class="action-btn save-btn" (click)="saveProfile()" *ngIf="isEditing" [disabled]="isSaving">
+          <ion-spinner name="crescent" *ngIf="isSaving" style="width:14px;height:14px;"></ion-spinner>
+          <ion-icon name="checkmark-outline" *ngIf="!isSaving"></ion-icon>
+          <span>{{ isSaving ? 'Saving...' : 'Save' }}</span>
+        </button>
+        <button class="action-btn cancel-btn" (click)="cancelEdit()" *ngIf="isEditing">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+        <button class="action-btn logout-btn-top" (click)="logout()" *ngIf="!isEditing">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Edit Banner -->
+    <div class="edit-banner" *ngIf="isEditing">
+      <ion-icon name="pencil-outline"></ion-icon>
+      <span>You are now editing your employer profile. Tap Save when done.</span>
+    </div>
+
+    <!-- Quick Stats (view only) -->
+    <div class="quick-stats" *ngIf="!isEditing">
+      <div class="stat-item">
+        <span class="stat-value">{{ formatLabel(profile.business_type) || '—' }}</span>
+        <span class="stat-label">Business Type</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value">{{ profile.municipality || '—' }}</span>
+        <span class="stat-label">Location</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value">{{ formatLabel(profile.position_in_company) || '—' }}</span>
+        <span class="stat-label">Your Role</span>
+      </div>
+    </div>
+
+    <!-- ══ VIEW MODE ══ -->
+    <ng-container *ngIf="!isEditing">
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">👤</span><span class="card-title">Personal Information</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ profile.full_name || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Gender</span><span class="info-value">{{ formatLabel(profile.gender) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Date of Birth</span><span class="info-value">{{ formatDate(profile.date_of_birth) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Civil Status</span><span class="info-value">{{ formatLabel(profile.civil_status) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Citizenship</span><span class="info-value">{{ profile.nationality || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Position</span><span class="info-value">{{ formatLabel(profile.position_in_company) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Mobile Number</span><span class="info-value">{{ profile.phone || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Email</span><span class="info-value">{{ profile.email || '—' }}</span></div>
+          <div class="info-row full-width"><span class="info-label">Home Address</span><span class="info-value">{{ profile.address || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">🏢</span><span class="card-title">Business Information</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Business Name</span><span class="info-value highlight">{{ profile.business_name || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Business Type</span><span class="info-value">{{ formatLabel(profile.business_type) || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Nature</span><span class="info-value">{{ profile.nature_of_business || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Industry</span><span class="info-value">{{ formatLabel(profile.industry) || '—' }}</span></div>
+          <div class="info-row full-width"><span class="info-label">Business Address</span><span class="info-value">{{ profile.business_address || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Municipality</span><span class="info-value">{{ profile.municipality || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Province</span><span class="info-value">{{ profile.province || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">ZIP Code</span><span class="info-value">{{ profile.zip_code || '—' }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="card-header"><span class="card-icon">📞</span><span class="card-title">Company Contact</span></div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-label">Company Email</span><span class="info-value">{{ profile.company_email || '—' }}</span></div>
+          <div class="info-row"><span class="info-label">Company Phone</span><span class="info-value">{{ profile.company_phone || '—' }}</span></div>
+          <div class="info-row" *ngIf="profile.facebook_page"><span class="info-label">Facebook</span><span class="info-value fb-link">facebook.com/{{ profile.facebook_page }}</span></div>
+        </div>
+      </div>
+
+      <div class="info-card" *ngIf="hasRegistrationDocs()">
+        <div class="card-header">
+          <span class="card-icon">📋</span>
+          <span class="card-title">Business Registration</span>
+          <span class="verified-tag">✔ Verified</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-row" *ngIf="profile.dti_number"><span class="info-label">DTI Number</span><span class="info-value mono">{{ profile.dti_number }}</span></div>
+          <div class="info-row" *ngIf="profile.sec_number"><span class="info-label">SEC Number</span><span class="info-value mono">{{ profile.sec_number }}</span></div>
+          <div class="info-row" *ngIf="profile.mayors_permit"><span class="info-label">Mayor's Permit</span><span class="info-value mono">{{ profile.mayors_permit }}</span></div>
+          <div class="info-row" *ngIf="profile.bir_tin"><span class="info-label">BIR TIN</span><span class="info-value mono">{{ profile.bir_tin }}</span></div>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══ EDIT MODE ══ -->
+    <ng-container *ngIf="isEditing">
+
+      <!-- Edit: Personal Info -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">👤</span><span class="card-title">Personal Information</span></div>
+        <div class="row-2">
+          <div class="eg"><label>First Name</label><div class="eb"><ion-input [(ngModel)]="editForm.firstName" class="ei" placeholder="First name"></ion-input></div></div>
+          <div class="eg"><label>Last Name</label><div class="eb"><ion-input [(ngModel)]="editForm.lastName" class="ei" placeholder="Last name"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Middle Name</label><div class="eb"><ion-input [(ngModel)]="editForm.middleName" class="ei" placeholder="Middle name"></ion-input></div></div>
+        <div class="row-2">
+          <div class="eg"><label>Gender</label>
+            <div class="eb sel-box"><select [(ngModel)]="editForm.gender" class="ei-sel">
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="prefer_not">Prefer not to say</option>
+            </select></div>
+          </div>
+          <div class="eg"><label>Date of Birth</label><div class="eb"><ion-input type="date" [(ngModel)]="editForm.dateOfBirth" class="ei"></ion-input></div></div>
+        </div>
+        <div class="row-2">
+          <div class="eg"><label>Civil Status</label>
+            <div class="eb sel-box"><select [(ngModel)]="editForm.civilStatus" class="ei-sel">
+              <option value="">Select</option>
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="widowed">Widowed</option>
+              <option value="separated">Separated</option>
+            </select></div>
+          </div>
+          <div class="eg"><label>Citizenship</label><div class="eb"><ion-input [(ngModel)]="editForm.citizenship" class="ei" placeholder="Filipino"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Position in Company</label>
+          <div class="eb sel-box"><select [(ngModel)]="editForm.position" class="ei-sel">
+            <option value="">Select</option>
+            <option value="owner">Owner</option>
+            <option value="manager">Manager</option>
+            <option value="hr_officer">HR Officer</option>
+            <option value="authorized_rep">Authorized Representative</option>
+          </select></div>
+        </div>
+        <div class="row-2">
+          <div class="eg"><label>Mobile Number</label><div class="eb"><ion-input type="tel" [(ngModel)]="editForm.phone" class="ei" placeholder="+63 912 345 6789"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Home Address</label><div class="eb"><ion-textarea [(ngModel)]="editForm.homeAddress" class="ei" placeholder="Complete home address" [autoGrow]="true"></ion-textarea></div></div>
+      </div>
+
+      <!-- Edit: Business Info -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">🏢</span><span class="card-title">Business Information</span></div>
+        <div class="eg"><label>Business Name</label><div class="eb"><ion-input [(ngModel)]="editForm.businessName" class="ei" placeholder="e.g. ABC Trading"></ion-input></div></div>
+        <div class="eg"><label>Business Type</label>
+          <div class="eb sel-box"><select [(ngModel)]="editForm.businessType" class="ei-sel">
+            <option value="">Select</option>
+            <option value="sole_proprietorship">Sole Proprietorship</option>
+            <option value="partnership">Partnership</option>
+            <option value="corporation">Corporation</option>
+            <option value="cooperative">Cooperative</option>
+          </select></div>
+        </div>
+        <div class="eg"><label>Nature of Business</label><div class="eb"><ion-input [(ngModel)]="editForm.natureOfBusiness" class="ei" placeholder="e.g. Retail, IT Services"></ion-input></div></div>
+        <div class="eg"><label>Industry Category</label>
+          <div class="eb sel-box"><select [(ngModel)]="editForm.industry" class="ei-sel">
+            <option value="">Select industry</option>
+            <option value="food_beverage">Food & Beverage</option>
+            <option value="education">Education</option>
+            <option value="technology">Technology / IT</option>
+            <option value="manufacturing">Manufacturing</option>
+            <option value="retail">Retail & Commerce</option>
+            <option value="construction">Construction</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="finance">Finance & Banking</option>
+            <option value="hospitality">Hospitality & Tourism</option>
+            <option value="transportation">Transportation</option>
+            <option value="agriculture">Agriculture</option>
+            <option value="other">Other</option>
+          </select></div>
+        </div>
+        <div class="eg"><label>Business Address</label><div class="eb"><ion-textarea [(ngModel)]="editForm.businessAddress" class="ei" placeholder="Unit/Bldg, Street, Barangay" [autoGrow]="true"></ion-textarea></div></div>
+        <div class="row-3">
+          <div class="eg"><label>Municipality</label><div class="eb"><ion-input [(ngModel)]="editForm.municipality" class="ei" placeholder="e.g. Makati"></ion-input></div></div>
+          <div class="eg"><label>Province</label><div class="eb"><ion-input [(ngModel)]="editForm.province" class="ei" placeholder="e.g. Metro Manila"></ion-input></div></div>
+          <div class="eg"><label>ZIP</label><div class="eb"><ion-input type="number" [(ngModel)]="editForm.zipCode" class="ei" placeholder="1200"></ion-input></div></div>
+        </div>
+      </div>
+
+      <!-- Edit: Company Contact -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">📞</span><span class="card-title">Company Contact</span></div>
+        <div class="row-2">
+          <div class="eg"><label>Company Email</label><div class="eb"><ion-input type="email" [(ngModel)]="editForm.companyEmail" class="ei" placeholder="hr@company.com"></ion-input></div></div>
+          <div class="eg"><label>Company Phone</label><div class="eb"><ion-input type="tel" [(ngModel)]="editForm.companyPhone" class="ei" placeholder="(02) 8XXX-XXXX"></ion-input></div></div>
+        </div>
+        <div class="eg"><label>Facebook Page</label>
+          <div class="eb fb-box">
+            <span class="fb-prefix">facebook.com/</span>
+            <ion-input [(ngModel)]="editForm.facebookPage" class="ei" placeholder="yourcompanypage"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit: Business Registration -->
+      <div class="edit-card">
+        <div class="card-header"><span class="card-icon">📋</span><span class="card-title">Business Registration</span></div>
+        <div class="row-2">
+          <div class="eg"><label>DTI Number</label><div class="eb"><ion-input [(ngModel)]="editForm.dtiNumber" class="ei" placeholder="DTI-XXXXXXXX"></ion-input></div></div>
+          <div class="eg"><label>SEC Number</label><div class="eb"><ion-input [(ngModel)]="editForm.secNumber" class="ei" placeholder="CS-XXXXXXXXXX"></ion-input></div></div>
+          <div class="eg"><label>Mayor's Permit</label><div class="eb"><ion-input [(ngModel)]="editForm.mayorsPermit" class="ei" placeholder="MP-XXXXXXXX"></ion-input></div></div>
+          <div class="eg"><label>BIR TIN</label><div class="eb"><ion-input [(ngModel)]="editForm.birTin" class="ei" placeholder="XXX-XXX-XXX-XXX"></ion-input></div></div>
+        </div>
+      </div>
+
+      <!-- Save Bottom -->
+      <ion-button expand="block" class="save-bottom-btn" (click)="saveProfile()" [disabled]="isSaving">
+        <ion-spinner name="crescent" *ngIf="isSaving"></ion-spinner>
+        <span *ngIf="!isSaving">💾 Save All Changes</span>
+      </ion-button>
+
+    </ng-container>
+
+    <div style="height: 90px;"></div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && !profile">
+    <p>Could not load profile.</p>
+    <ion-button (click)="loadProfile()">Retry</ion-button>
+  </div>
+
+</ion-content>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item" [class.nav-active]="activePage === 'post'" (click)="goTo('admin/post')">
+    <div class="nav-icon-wrap"><ion-icon name="add-circle-outline"></ion-icon></div>
+    <span>Post Hiring</span>
+  </button>
+  <button class="nav-item" [class.nav-active]="activePage === 'profile'" (click)="goTo('admin/profile')">
+    <div class="nav-icon-wrap"><ion-icon name="business-outline"></ion-icon></div>
+    <span>Profile</span>
+  </button>
+</div>

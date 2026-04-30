@@ -1,0 +1,268 @@
+.profile-content { --background: #070710; }
+
+// ── Bottom Nav ──────────────────────
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 64px; background: #0e0e1a;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; justify-content: space-around;
+  z-index: 999; padding-bottom: env(safe-area-inset-bottom);
+
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    background: none; border: none; cursor: pointer;
+    padding: 8px 0; color: #555; transition: color 0.2s;
+
+    .nav-icon-wrap {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+      ion-icon { font-size: 22px; }
+    }
+    span { font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
+
+    &.nav-active {
+      color: #3b82f6;
+      .nav-icon-wrap { background: rgba(59,130,246,0.12); }
+      ion-icon { filter: drop-shadow(0 0 5px rgba(59,130,246,0.5)); }
+    }
+  }
+}
+
+// ── Loading ──────────────────────────
+.loading-screen {
+  height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+  .load-spinner { --color: #3b82f6; width: 40px; height: 40px; }
+  p { color: #666; font-size: 14px; margin: 0; }
+}
+
+.profile-wrapper {
+  max-width: 520px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 14px; padding-bottom: 32px;
+}
+
+// ── Hero ─────────────────────────────
+.profile-hero {
+  position: relative; padding: 48px 20px 28px;
+  text-align: center; overflow: hidden;
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 60%, #070710 100%);
+    z-index: 0;
+    &::after {
+      content: ''; position: absolute; top: -60px; left: -60px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .avatar-ring {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    padding: 3px; margin: 0 auto 14px;
+    .avatar {
+      width: 84px; height: 84px; border-radius: 50%;
+      background: #1e1b4b; display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 700; color: #fff;
+    }
+  }
+
+  .hero-name { font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 4px; letter-spacing: -0.5px; }
+  .hero-position { font-size: 14px; color: #94a3b8; margin: 0 0 12px; }
+
+  .hero-tags {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    .tag-badge {
+      font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+      background: rgba(255,255,255,0.08); color: #94a3b8; border: 1px solid rgba(255,255,255,0.1);
+      &.status-open { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.25); }
+    }
+  }
+}
+
+// ── Top Action Buttons ───────────────
+.top-actions {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: flex; gap: 8px;
+
+  .action-btn {
+    display: flex; align-items: center; gap: 5px;
+    border: none; border-radius: 10px;
+    padding: 7px 12px; cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    transition: all 0.2s;
+
+    ion-icon { font-size: 15px; }
+
+    &.edit-btn {
+      background: rgba(59,130,246,0.15);
+      border: 1px solid rgba(59,130,246,0.3);
+      color: #60a5fa;
+      &:hover { background: rgba(59,130,246,0.25); }
+    }
+
+    &.save-btn {
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: #34d399;
+      &:hover { background: rgba(16,185,129,0.25); }
+    }
+
+    &.cancel-btn {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: #f87171;
+      padding: 7px 10px;
+      span { display: none; }
+    }
+
+    &.logout-btn-top {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #94a3b8;
+      padding: 7px 10px;
+      span { display: none; }
+    }
+  }
+}
+
+// ── Edit Banner ──────────────────────
+.edit-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(59,130,246,0.08);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: 12px; margin: 0 16px;
+  padding: 12px 14px;
+  font-size: 13px; color: #93c5fd;
+  ion-icon { font-size: 16px; flex-shrink: 0; }
+}
+
+// ── Quick Stats ──────────────────────
+.quick-stats {
+  display: flex; align-items: center; justify-content: center;
+  background: #0e0e1a; border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 16px; margin: 0 16px; padding: 16px;
+  .stat-item { flex: 1; text-align: center;
+    .stat-value { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+    .stat-label { display: block; font-size: 11px; color: #666; margin-top: 2px; }
+  }
+  .stat-divider { width: 1px; height: 32px; background: rgba(255,255,255,0.07); }
+}
+
+// ── View Card ────────────────────────
+.info-card {
+  background: #0e0e1a; border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 16px; padding: 18px; margin: 0 16px;
+  .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    .card-icon { font-size: 18px; }
+    .card-title { font-size: 14px; font-weight: 700; color: #fff; }
+  }
+  .bio-text { font-size: 14px; color: #94a3b8; line-height: 1.6; margin: 0; }
+}
+
+.info-grid { display: flex; flex-direction: column; gap: 12px; }
+.info-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.03);
+  &:last-child { border-bottom: none; padding-bottom: 0; }
+  &.full-width { flex-direction: column; gap: 4px; .info-value { text-align: left; } }
+  .info-label { font-size: 11px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; min-width: 110px; }
+  .info-value { font-size: 14px; color: #e2e8f0; text-align: right; line-height: 1.4;
+    &.mono { font-family: 'Courier New', monospace; font-size: 13px; color: #93c5fd; }
+  }
+}
+
+.skills-wrap { display: flex; flex-wrap: wrap; gap: 8px;
+  .skill-chip { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); color: #60a5fa; border-radius: 20px; padding: 5px 12px; font-size: 13px; font-weight: 500; }
+}
+
+.timeline { display: flex; flex-direction: column; }
+.timeline-item {
+  display: flex; gap: 14px; padding-bottom: 20px; position: relative;
+  &:last-child { padding-bottom: 0; }
+  &:not(:last-child)::before { content: ''; position: absolute; left: 6px; top: 14px; width: 2px; bottom: 4px; background: rgba(255,255,255,0.06); }
+  .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: #3b82f6; border: 2px solid #1e40af; flex-shrink: 0; margin-top: 3px; box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    &.exp-dot { background: #8b5cf6; border-color: #6d28d9; }
+  }
+  .timeline-body { flex: 1;
+    .tl-title { font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 3px; }
+    .tl-sub { font-size: 13px; color: #94a3b8; margin: 0 0 4px; }
+    .tl-meta { font-size: 12px; color: #555; margin: 0 0 6px; }
+    .tl-badge { display: inline-block; font-size: 11px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: #fbbf24; border-radius: 6px; padding: 2px 8px; }
+    .tl-desc { font-size: 13px; color: #64748b; margin: 6px 0 0; line-height: 1.5; }
+  }
+}
+
+// ── Edit Card ────────────────────────
+.edit-card {
+  background: #0e0e1a; border: 1px solid rgba(59,130,246,0.15);
+  border-radius: 16px; padding: 18px; margin: 0 16px;
+  .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    .card-icon { font-size: 18px; }
+    .card-title { font-size: 14px; font-weight: 700; color: #fff; }
+  }
+}
+
+// ── Edit Input Group ─────────────────
+.eg {
+  margin-bottom: 14px;
+  label { display: block; font-size: 11px; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .eb {
+    background: #070710; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+    display: flex; align-items: center; padding: 0 12px;
+    transition: border-color 0.2s;
+    &:focus-within { border-color: #3b82f6; }
+    &.sel-box { padding: 0; overflow: hidden; }
+  }
+  .ei { --color: #e2e8f0; --placeholder-color: #333; --background: transparent; --padding-start: 0; --padding-end: 0; font-size: 14px; flex: 1; min-height: 46px; }
+  .ei-sel { width: 100%; height: 46px; background: transparent; border: none; outline: none; color: #e2e8f0; font-size: 14px; padding: 0 12px; cursor: pointer; option { background: #0e0e1a; } }
+}
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+// ── Sub Card ─────────────────────────
+.sub-card {
+  background: #070710; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+  .sub-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #777;
+    .remove-btn { background: rgba(239,68,68,0.1); border: none; border-radius: 8px; padding: 5px 7px; color: #ef4444; cursor: pointer; display: flex; align-items: center; ion-icon { font-size: 15px; } }
+  }
+}
+
+.add-more-btn {
+  width: 100%; background: rgba(59,130,246,0.06); border: 1px dashed rgba(59,130,246,0.25);
+  border-radius: 10px; color: #3b82f6; font-size: 13px; font-weight: 500;
+  padding: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  ion-icon { font-size: 17px; }
+}
+
+// ── Skills Edit ──────────────────────
+.skill-row { display: flex; gap: 8px; margin-bottom: 10px;
+  .skill-input { flex: 1; }
+  .add-skill-btn { height: 46px; padding: 0 16px; background: #3b82f6; border: none; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+}
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px;
+  .chip { display: flex; align-items: center; gap: 5px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); color: #60a5fa; border-radius: 20px; padding: 5px 10px; font-size: 12px; font-weight: 500;
+    button { background: none; border: none; color: #60a5fa; cursor: pointer; padding: 0; display: flex; align-items: center; ion-icon { font-size: 13px; } }
+  }
+  .no-data { color: #555; font-size: 12px; font-style: italic; margin: 0; }
+}
+
+// ── Save Bottom Button ───────────────
+.save-bottom-btn {
+  --background: linear-gradient(135deg, #059669, #10b981);
+  --border-radius: 14px;
+  --box-shadow: 0 6px 20px rgba(5,150,105,0.3);
+  --color: #fff;
+  margin: 0 16px;
+  height: 52px;
+  font-weight: 700; font-size: 15px;
+}
+
+.empty-state { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #666; }

@@ -1,0 +1,84 @@
+<ion-content class="login-content">
+  <div class="login-wrapper">
+
+    <!-- Branding -->
+    <div class="brand-section">
+  <div class="brand-icon">
+    <img src="assets/logo.png" alt="Gig Hunt Logo" class="logo-image">
+  </div>
+  <h1 class="brand-title">Gig Hunt</h1>
+  <p class="brand-subtitle">
+    {{ selectedRole === 'admin' ? 'Business Portal' : 'Trustworthy flexible gig work in the Philippines' }}
+  </p>
+</div>
+
+    <!-- Role Selector -->
+    <div class="role-segment-wrapper">
+      <ion-segment [(ngModel)]="selectedRole" class="role-segment">
+        <ion-segment-button value="user">
+          <ion-icon name="person-outline"></ion-icon>
+          <ion-label>Job Seeker</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="admin">
+          <ion-icon name="business-outline"></ion-icon>
+          <ion-label>Employer</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card" [class.admin-mode]="selectedRole === 'admin'">
+      <h2 class="card-title">Sign In</h2>
+
+      <div class="input-group">
+        <label class="input-label">Email Address</label>
+        <div class="input-wrapper">
+          <ion-input
+            type="email"
+            placeholder="you@example.com"
+            [(ngModel)]="email"
+            class="custom-input">
+          </ion-input>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Password</label>
+        <div class="input-wrapper password-wrapper">
+          <ion-input
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            [(ngModel)]="password"
+            class="custom-input">
+          </ion-input>
+          <button class="toggle-pw" (click)="togglePassword()">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <ion-button
+        expand="block"
+        class="login-btn"
+        [class.admin-btn]="selectedRole === 'admin'"
+        (click)="login()"
+        [disabled]="isLoading">
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </ion-button>
+
+      <div class="divider"><span>New here?</span></div>
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        class="register-btn"
+        [class.admin-register-btn]="selectedRole === 'admin'"
+        (click)="goToRegister()">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        {{ selectedRole === 'admin' ? 'Register as Employer' : 'Register as Job Seeker' }}
+      </ion-button>
+
+    </div>
+  </div>
+</ion-content>

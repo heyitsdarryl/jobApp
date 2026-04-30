@@ -1,0 +1,408 @@
+<ion-content class="post-content">
+
+  <div class="post-wrapper">
+
+    <!-- Header -->
+    <div class="post-header">
+      <div class="header-top">
+        <div class="header-left">
+          <h1 class="header-title">Post a Job</h1>
+          <p class="header-sub">Find the right person for your team</p>
+        </div>
+        <div class="post-count" *ngIf="myPosts.length > 0">
+          <span>{{ myPosts.length }}</span>
+          <p>Active Posts</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Posts List -->
+    <div class="my-posts-section" *ngIf="myPosts.length > 0 && !showForm">
+      <div class="section-label">
+        <span>📌 Your Job Posts</span>
+        <button class="new-post-btn" (click)="openForm()">
+          <ion-icon name="add-outline"></ion-icon> New Post
+        </button>
+      </div>
+
+      <div class="job-card" *ngFor="let post of myPosts">
+        <div class="job-card-header">
+          <div class="job-badge" [ngClass]="post.status === 'active' ? 'badge-active' : 'badge-closed'">
+            {{ post.status === 'active' ? '● Active' : '○ Closed' }}
+          </div>
+          <div class="job-card-actions">
+            <button class="card-action-btn edit" (click)="editPost(post)">
+              <ion-icon name="create-outline"></ion-icon>
+            </button>
+            <button class="card-action-btn delete" (click)="deletePost(post.id)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+        <h3 class="job-title-text">{{ post.job_title }}</h3>
+        <p class="job-company">{{ post.company_name }}</p>
+        <div class="job-meta-row">
+          <span class="job-meta-tag">{{ formatLabel(post.employment_type) }}</span>
+          <span class="job-meta-tag">{{ formatLabel(post.work_setup) }}</span>
+          <span class="job-meta-tag salary" *ngIf="post.salary_min">₱{{ formatSalary(post.salary_min) }}{{ post.salary_max ? ' – ₱' + formatSalary(post.salary_max) : '+' }}</span>
+        </div>
+        <p class="job-location">📍 {{ post.location }}</p>
+        <p class="job-date">Posted {{ formatTimeAgo(post.created_at) }}</p>
+      </div>
+    </div>
+
+    <!-- Empty State: No posts yet -->
+    <div class="empty-posts" *ngIf="myPosts.length === 0 && !showForm">
+      <div class="empty-icon">📋</div>
+      <h3>No job posts yet</h3>
+      <p>Start hiring by posting your first job opening</p>
+      <ion-button class="start-btn" (click)="openForm()">
+        <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+        Post a Job Now
+      </ion-button>
+    </div>
+
+    <!-- ══ JOB POST FORM ══ -->
+    <div class="form-section" *ngIf="showForm">
+
+      <div class="form-title-row">
+        <h2 class="form-heading">{{ isEditMode ? '✏️ Edit Job Post' : '✨ New Job Post' }}</h2>
+        <button class="close-form-btn" (click)="closeForm()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <!-- ── SECTION 1: Job Overview ── -->
+      <div class="form-card">
+        <div class="form-card-label">🏷️ Job Overview</div>
+
+        <div class="fg">
+          <label>Job Title <span class="req">*</span></label>
+          <div class="fb">
+            <ion-input [(ngModel)]="form.jobTitle" placeholder="e.g. Waiter, Cashier, Electrician" class="fi"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Company Name <span class="req">*</span></label>
+          <div class="fb">
+            <ion-input [(ngModel)]="form.companyName" placeholder="Your business name" class="fi"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Job Location <span class="req">*</span></label>
+          <div class="fb">
+            <ion-input [(ngModel)]="form.location" placeholder="e.g. Makati City, Metro Manila" class="fi"></ion-input>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="fg">
+            <label>Employment Type <span class="req">*</span></label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.employmentType" class="fi-sel">
+                <option value="">Select</option>
+                <option value="full_time">Full-time</option>
+                <option value="part_time">Part-time</option>
+                <option value="contractual">Contractual</option>
+                <option value="seasonal">Seasonal</option>
+                <option value="internship">Internship / OJT</option>
+                <option value="freelance">Freelance</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Work Setup <span class="req">*</span></label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.workSetup" class="fi-sel">
+                <option value="">Select</option>
+                <option value="on_site">On-site</option>
+                <option value="remote">Remote</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Industry / Category</label>
+          <div class="fb sel-box">
+            <select [(ngModel)]="form.industry" class="fi-sel">
+              <option value="">Select industry</option>
+              <option value="food_beverage">Food & Beverage</option>
+              <option value="retail">Retail & Commerce</option>
+              <option value="technology">Technology / IT</option>
+              <option value="healthcare">Healthcare</option>
+              <option value="education">Education</option>
+              <option value="construction">Construction</option>
+              <option value="manufacturing">Manufacturing</option>
+              <option value="hospitality">Hospitality & Tourism</option>
+              <option value="finance">Finance & Banking</option>
+              <option value="transportation">Transportation</option>
+              <option value="agriculture">Agriculture</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="fg">
+            <label>Vacancies / Slots</label>
+            <div class="fb">
+              <ion-input type="number" [(ngModel)]="form.vacancies" placeholder="e.g. 3" class="fi"></ion-input>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Urgency</label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.urgency" class="fi-sel">
+                <option value="normal">Normal</option>
+                <option value="urgent">🔥 Urgent Hiring</option>
+                <option value="asap">⚡ ASAP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 2: Salary & Benefits ── -->
+      <div class="form-card">
+        <div class="form-card-label">💰 Salary & Benefits</div>
+
+        <div class="fg">
+          <label>Salary Range (Monthly)</label>
+          <div class="salary-row">
+            <div class="fb salary-input">
+              <span class="salary-prefix">₱</span>
+              <ion-input type="number" [(ngModel)]="form.salaryMin" placeholder="Min (e.g. 15000)" class="fi"></ion-input>
+            </div>
+            <span class="salary-dash">–</span>
+            <div class="fb salary-input">
+              <span class="salary-prefix">₱</span>
+              <ion-input type="number" [(ngModel)]="form.salaryMax" placeholder="Max (e.g. 25000)" class="fi"></ion-input>
+            </div>
+          </div>
+          <p class="field-hint">Leave blank if negotiable</p>
+        </div>
+
+        <div class="fg">
+          <label>Benefits / Perks</label>
+          <div class="chips-select">
+            <div class="benefit-chip" *ngFor="let b of benefitOptions"
+                 [class.selected]="form.benefits.includes(b)"
+                 (click)="toggleBenefit(b)">
+              {{ b }}
+            </div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Other Benefits</label>
+          <div class="fb">
+            <ion-input [(ngModel)]="form.otherBenefits" class="fi" placeholder="e.g. Free meals, Uniform allowance"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 3: Job Description ── -->
+      <div class="form-card">
+        <div class="form-card-label">📝 Job Description</div>
+
+        <div class="fg">
+          <label>Job Description <span class="req">*</span></label>
+          <div class="fb textarea-fb">
+            <ion-textarea
+              [(ngModel)]="form.description"
+              placeholder="Describe the job role, daily tasks, and what the employee will be doing..."
+              [autoGrow]="true"
+              class="fi">
+            </ion-textarea>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Key Responsibilities</label>
+          <div class="list-input-row">
+            <div class="fb list-input">
+              <ion-input [(ngModel)]="newResponsibility" class="fi" placeholder="Add a responsibility..." (keyup.enter)="addResponsibility()"></ion-input>
+            </div>
+            <button class="add-list-btn" (click)="addResponsibility()">Add</button>
+          </div>
+          <div class="bullet-list">
+            <div class="bullet-item" *ngFor="let r of form.responsibilities; let i = index">
+              <span class="bullet-dot">•</span>
+              <span>{{ r }}</span>
+              <button (click)="removeResponsibility(i)"><ion-icon name="close-outline"></ion-icon></button>
+            </div>
+            <p class="no-items" *ngIf="form.responsibilities.length === 0">No responsibilities added yet</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 4: Qualifications ── -->
+      <div class="form-card">
+        <div class="form-card-label">🎯 Qualifications & Requirements</div>
+
+        <div class="row-2">
+          <div class="fg">
+            <label>Education Required</label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.educationRequired" class="fi-sel">
+                <option value="">Any</option>
+                <option value="no_requirement">No requirement</option>
+                <option value="highschool">High School Graduate</option>
+                <option value="seniorhigh">Senior High Graduate</option>
+                <option value="vocational">Vocational / TESDA</option>
+                <option value="bachelors">Bachelor's Degree</option>
+                <option value="masters">Master's Degree</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Experience Required</label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.experienceRequired" class="fi-sel">
+                <option value="fresh_graduate">Fresh Graduate OK</option>
+                <option value="no_experience">No Experience Needed</option>
+                <option value="less_than_1">Less than 1 year</option>
+                <option value="1_2_years">1–2 years</option>
+                <option value="3_5_years">3–5 years</option>
+                <option value="5_plus">5+ years</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="fg">
+            <label>Age Requirement</label>
+            <div class="fb">
+              <ion-input [(ngModel)]="form.ageRequirement" class="fi" placeholder="e.g. 18–35 years old"></ion-input>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Gender Preference</label>
+            <div class="fb sel-box">
+              <select [(ngModel)]="form.genderPreference" class="fi-sel">
+                <option value="any">Any / Open to All</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Required Skills</label>
+          <div class="list-input-row">
+            <div class="fb list-input">
+              <ion-input [(ngModel)]="newRequiredSkill" class="fi" placeholder="Add a required skill..." (keyup.enter)="addRequiredSkill()"></ion-input>
+            </div>
+            <button class="add-list-btn" (click)="addRequiredSkill()">Add</button>
+          </div>
+          <div class="chips-wrap">
+            <div class="skill-chip" *ngFor="let s of form.requiredSkills; let i = index">
+              {{ s }} <button (click)="removeRequiredSkill(i)"><ion-icon name="close-outline"></ion-icon></button>
+            </div>
+            <p class="no-items" *ngIf="form.requiredSkills.length === 0">No skills added</p>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Other Requirements</label>
+          <div class="list-input-row">
+            <div class="fb list-input">
+              <ion-input [(ngModel)]="newRequirement" class="fi" placeholder="e.g. Must have driver's license..." (keyup.enter)="addRequirement()"></ion-input>
+            </div>
+            <button class="add-list-btn" (click)="addRequirement()">Add</button>
+          </div>
+          <div class="bullet-list">
+            <div class="bullet-item" *ngFor="let r of form.otherRequirements; let i = index">
+              <span class="bullet-dot">•</span><span>{{ r }}</span>
+              <button (click)="removeRequirement(i)"><ion-icon name="close-outline"></ion-icon></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SECTION 5: Application Details ── -->
+      <div class="form-card">
+        <div class="form-card-label">📬 Application Details</div>
+
+        <div class="fg">
+          <label>How to Apply <span class="req">*</span></label>
+          <div class="fb sel-box">
+            <select [(ngModel)]="form.howToApply" class="fi-sel">
+              <option value="in_app">Apply via App</option>
+              <option value="walk_in">Walk-in Application</option>
+              <option value="email">Send Resume via Email</option>
+              <option value="call">Call / Message Us</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fg" *ngIf="form.howToApply === 'walk_in'">
+          <label>Walk-in Schedule</label>
+          <div class="fb">
+            <ion-input [(ngModel)]="form.walkInSchedule" class="fi" placeholder="e.g. Mon–Fri, 9AM–5PM"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg" *ngIf="form.howToApply === 'email'">
+          <label>Application Email</label>
+          <div class="fb">
+            <ion-input type="email" [(ngModel)]="form.applicationEmail" class="fi" placeholder="hr@yourcompany.com"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg" *ngIf="form.howToApply === 'call'">
+          <label>Contact Number for Application</label>
+          <div class="fb">
+            <ion-input type="tel" [(ngModel)]="form.applicationPhone" class="fi" placeholder="+63 912 345 6789"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Application Deadline</label>
+          <div class="fb">
+            <ion-input type="date" [(ngModel)]="form.deadline" class="fi"></ion-input>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Additional Notes</label>
+          <div class="fb textarea-fb">
+            <ion-textarea [(ngModel)]="form.additionalNotes" class="fi" placeholder="Any other information applicants should know..." [autoGrow]="true"></ion-textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Buttons -->
+      <div class="submit-row">
+        <ion-button fill="outline" class="cancel-btn" (click)="closeForm()">Cancel</ion-button>
+        <ion-button class="publish-btn" (click)="submitPost()" [disabled]="isSubmitting">
+          <ion-spinner name="crescent" *ngIf="isSubmitting"></ion-spinner>
+          <ion-icon name="send-outline" slot="start" *ngIf="!isSubmitting"></ion-icon>
+          <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update Post' : 'Publish Job' }}</span>
+        </ion-button>
+      </div>
+
+    </div>
+
+    <div style="height: 90px;"></div>
+  </div>
+
+</ion-content>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-item" [class.nav-active]="activePage === 'post'" (click)="goTo('admin/post')">
+    <div class="nav-icon-wrap"><ion-icon name="add-circle-outline"></ion-icon></div>
+    <span>Post Hiring</span>
+  </button>
+  <button class="nav-item" [class.nav-active]="activePage === 'profile'" (click)="goTo('admin/profile')">
+    <div class="nav-icon-wrap"><ion-icon name="business-outline"></ion-icon></div>
+    <span>Profile</span>
+  </button>
+</div>

@@ -1,0 +1,317 @@
+<ion-content class="reg-content">
+  <div class="reg-wrapper">
+
+    <!-- Header -->
+    <div class="reg-header">
+      <button class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <div>
+        <h1 class="reg-title">Employer Registration</h1>
+        <p class="reg-sub">Step {{ currentStep }} of {{ totalSteps }} — {{ stepLabels[currentStep - 1] }}</p>
+      </div>
+    </div>
+
+    <!-- Step Progress -->
+    <div class="steps-track">
+      <div class="step-line">
+        <div class="step-line-fill" [style.width]="progressWidth"></div>
+      </div>
+      <div class="step-dot" *ngFor="let s of stepArray; let i = index"
+           [class.active]="i + 1 === currentStep"
+           [class.done]="i + 1 < currentStep">
+        <span *ngIf="i + 1 >= currentStep">{{ i + 1 }}</span>
+        <ion-icon *ngIf="i + 1 < currentStep" name="checkmark-outline"></ion-icon>
+      </div>
+    </div>
+
+    <!-- ══ STEP 1: Personal Information ══ -->
+    <div class="form-card" *ngIf="currentStep === 1">
+      <div class="card-label">👤 Personal Information</div>
+      <p class="card-hint">Owner or authorized representative details</p>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">First Name <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.firstName" placeholder="Maria" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Middle Name</label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.middleName" placeholder="Cruz" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Last Name <span class="req">*</span></label>
+        <div class="input-box">
+          <ion-input [(ngModel)]="form.lastName" placeholder="Santos" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">Gender <span class="req">*</span></label>
+          <div class="input-box select-box">
+            <select [(ngModel)]="form.gender" class="fi-select">
+              <option value="">Select</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="prefer_not">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Date of Birth <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="date" [(ngModel)]="form.dateOfBirth" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">Civil Status</label>
+          <div class="input-box select-box">
+            <select [(ngModel)]="form.civilStatus" class="fi-select">
+              <option value="">Select</option>
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="widowed">Widowed</option>
+              <option value="separated">Separated</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Citizenship <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.citizenship" placeholder="Filipino" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Position in Company <span class="req">*</span></label>
+        <div class="input-box select-box">
+          <select [(ngModel)]="form.position" class="fi-select">
+            <option value="">Select position</option>
+            <option value="owner">Owner</option>
+            <option value="manager">Manager</option>
+            <option value="hr_officer">HR Officer</option>
+            <option value="authorized_rep">Authorized Representative</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">Mobile Number <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="tel" [(ngModel)]="form.phone" placeholder="+63 912 345 6789" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Email Address <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="email" [(ngModel)]="form.email" placeholder="yourname@gmail.com" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Password <span class="req">*</span></label>
+        <div class="input-box pw-box">
+          <ion-input [type]="showPw ? 'text' : 'password'" [(ngModel)]="form.password" placeholder="Minimum 8 characters" class="fi"></ion-input>
+          <button class="pw-toggle" (click)="showPw = !showPw">
+            <ion-icon [name]="showPw ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Home Address <span class="req">*</span></label>
+        <div class="input-box">
+          <ion-textarea [(ngModel)]="form.homeAddress" placeholder="House No., Street, Barangay, City, Province" [autoGrow]="true" class="fi"></ion-textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2: Business Information ══ -->
+    <div class="form-card" *ngIf="currentStep === 2">
+      <div class="card-label">🏢 Business Information</div>
+
+      <div class="input-group">
+        <label class="field-label">Business Name <span class="req">*</span></label>
+        <div class="input-box">
+          <ion-input [(ngModel)]="form.businessName" placeholder="e.g. ABC Trading" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Business Type <span class="req">*</span></label>
+        <div class="input-box select-box">
+          <select [(ngModel)]="form.businessType" class="fi-select">
+            <option value="">Select business type</option>
+            <option value="sole_proprietorship">Sole Proprietorship</option>
+            <option value="partnership">Partnership</option>
+            <option value="corporation">Corporation</option>
+            <option value="cooperative">Cooperative</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Nature of Business <span class="req">*</span></label>
+        <div class="input-box">
+          <ion-input [(ngModel)]="form.natureOfBusiness" placeholder="e.g. Retail, Restaurant, IT Services" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Industry Category <span class="req">*</span></label>
+        <div class="input-box select-box">
+          <select [(ngModel)]="form.industryCategory" class="fi-select">
+            <option value="">Select industry</option>
+            <option value="food_beverage">Food & Beverage</option>
+            <option value="education">Education</option>
+            <option value="technology">Technology / IT</option>
+            <option value="manufacturing">Manufacturing</option>
+            <option value="retail">Retail & Commerce</option>
+            <option value="construction">Construction & Engineering</option>
+            <option value="healthcare">Healthcare & Medical</option>
+            <option value="finance">Finance & Banking</option>
+            <option value="hospitality">Hospitality & Tourism</option>
+            <option value="transportation">Transportation & Logistics</option>
+            <option value="agriculture">Agriculture & Farming</option>
+            <option value="media">Media & Communications</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Business Address <span class="req">*</span></label>
+        <div class="input-box">
+          <ion-textarea [(ngModel)]="form.businessAddress" placeholder="Unit/Bldg No., Street, Barangay" [autoGrow]="true" class="fi"></ion-textarea>
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="input-group">
+          <label class="field-label">Municipality <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.municipality" placeholder="e.g. Makati" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Province <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.province" placeholder="e.g. Metro Manila" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">ZIP Code <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="number" [(ngModel)]="form.zipCode" placeholder="1200" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: Business Registration & Contacts ══ -->
+    <div class="form-card" *ngIf="currentStep === 3">
+      <div class="card-label">📋 Business Registration Details</div>
+      <p class="card-hint">Used for authenticity verification ✔️</p>
+
+      <!-- Registration Numbers -->
+      <div class="section-sub">Registration Numbers</div>
+
+      <div class="input-group">
+        <label class="field-label">DTI Registration Number
+          <span class="field-note">(for Sole Proprietorship)</span>
+        </label>
+        <div class="input-box">
+          <ion-input [(ngModel)]="form.dtiNumber" placeholder="DTI-XXXXXXXX" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">SEC Registration Number
+          <span class="field-note">(for Corporation / Partnership)</span>
+        </label>
+        <div class="input-box">
+          <ion-input [(ngModel)]="form.secNumber" placeholder="CS-XXXXXXXXXX" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">Mayor's Permit Number</label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.mayorsPermit" placeholder="MP-XXXXXXXX" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">BIR TIN (Business)</label>
+          <div class="input-box">
+            <ion-input [(ngModel)]="form.birTin" placeholder="XXX-XXX-XXX-XXX" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <!-- Company Contact -->
+      <div class="section-sub">Company Contact Information</div>
+
+      <div class="row-2">
+        <div class="input-group">
+          <label class="field-label">Company Email <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="email" [(ngModel)]="form.companyEmail" placeholder="hr@company.com" class="fi"></ion-input>
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="field-label">Company Phone <span class="req">*</span></label>
+          <div class="input-box">
+            <ion-input type="tel" [(ngModel)]="form.companyPhone" placeholder="(02) 8XXX-XXXX" class="fi"></ion-input>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label">Official Facebook Page</label>
+        <div class="input-box fb-box">
+          <span class="input-prefix">facebook.com/</span>
+          <ion-input [(ngModel)]="form.facebookPage" placeholder="yourcompanypage" class="fi"></ion-input>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="terms-box">
+        <label class="terms-row">
+          <input type="checkbox" [(ngModel)]="form.agreedToTerms" class="terms-check" />
+          <span>I confirm that all information provided is accurate and I am authorized to register this business.</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-row">
+      <ion-button fill="outline" class="nav-prev" (click)="prevStep()" *ngIf="currentStep > 1">
+        <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+        Back
+      </ion-button>
+      <ion-button class="nav-next" (click)="nextStep()" *ngIf="currentStep < totalSteps">
+        Next
+        <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+      </ion-button>
+      <ion-button class="nav-next nav-submit" (click)="register()" *ngIf="currentStep === totalSteps" [disabled]="isLoading">
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <span *ngIf="!isLoading">Create Employer Account</span>
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>
